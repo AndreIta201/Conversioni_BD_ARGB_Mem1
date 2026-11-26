@@ -250,6 +250,80 @@ class Program
                 else if (scelta == 3)
                 {
                     Console.WriteLine("Hai scelto la conversione Memoria");
+
+                    Console.Write("Inserisci la grandezza della memoria: ");
+                    string inputGrandezza = Console.ReadLine();
+                    double grandezza = double.TryParse(inputGrandezza, out double val) ? val : 0;
+
+                    var unitaMisura = new List<string> { "Kilobyte", "Megabyte", "Gigabyte", "Terabyte", "Petabyte" };
+
+                    Console.WriteLine("Seleziona l'unità di misura:");
+                    for (int i = 0; i < unitaMisura.Count; i++)
+                    {
+                        Console.WriteLine($"{i + 1}. {unitaMisura[i]}");
+                    }
+
+                    Console.Write("Scelta (numero): ");
+                    string inputScelta = Console.ReadLine();
+                    string umScelta = int.TryParse(inputScelta, out int idx) && idx >= 1 && idx <= unitaMisura.Count
+                        ? unitaMisura[idx - 1]
+                        : unitaMisura[0];
+
+                    var ws3 = workbook.Worksheets.Add("Conversione Memoria");
+
+                    var grandezzaHeader = ws3.Range("A1:C1");
+                    grandezzaHeader.Merge();
+                    grandezzaHeader.Value = "Grandezza memoria";
+                    grandezzaHeader.Style.Font.Bold = true;
+                    grandezzaHeader.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+                    grandezzaHeader.Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
+
+                    var grandezzaInput = ws3.Range("A2:C2");
+                    grandezzaInput.Merge();
+                    grandezzaInput.Value = grandezza;
+                    grandezzaInput.Style.Font.Bold = true;
+                    grandezzaInput.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+                    grandezzaInput.Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
+
+                    ws3.Cell("D1").Value = "U.M";
+                    ws3.Cell("D1").Style.Font.Bold = true;
+                    ws3.Cell("D1").Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+                    ws3.Cell("D1").Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
+
+                    string listaUm = $"\"{string.Join(",", unitaMisura)}\"";
+
+                    var dvUm = ws3.Cell("D2").CreateDataValidation();
+                    dvUm.List(listaUm, true);
+                    dvUm.ErrorStyle = XLErrorStyle.Stop;
+                    dvUm.ErrorTitle = "Unità non valida";
+                    dvUm.ErrorMessage = "Seleziona un'unità di misura dalla tendina (es. Kilobyte, Megabyte, Gigabyte, Terabyte, Petabyte).";
+
+                    ws3.Cell("D2").Value = umScelta;
+                    ws3.Cell("D2").Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+                    ws3.Cell("D2").Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
+
+                    var convHeader = ws3.Range("F1:G1");
+                    convHeader.Merge();
+                    convHeader.Value = "CONVERSIONE";
+                    convHeader.Style.Font.Bold = true;
+                    convHeader.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+                    convHeader.Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
+
+                    var convRisultato = ws3.Range("F2:G2");
+                    convRisultato.Merge();
+                    convRisultato.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+                    convRisultato.Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
+
+                    ws3.Cell("V2").FormulaA1 = "=LOG(A2)/LOG(2)";
+                    ws3.Cell("V3").FormulaA1 =
+                        "=2^V2 * IF(D2=\"Kilobyte\", 2^10, " +
+                        "IF(D2=\"Megabyte\", 2^20, " +
+                        "IF(D2=\"Gigabyte\", 2^30, " +
+                        "IF(D2=\"Terabyte\", 2^40, " +
+                        "IF(D2=\"Petabyte\", 2^50, 1)))))";
+                    ws3.Cell("V4").FormulaA1 = "=LOG(V3, 2)";
+
+                    ws3.Cell("F2").FormulaA1 = "=REPT(\"0\", V4/4) & \"...\" & REPT(\"F\", V4/4)";
                 }
                 else if (scelta == 4)
                 {
