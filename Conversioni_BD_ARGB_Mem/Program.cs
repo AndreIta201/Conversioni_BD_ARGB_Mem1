@@ -4,8 +4,14 @@ class Program
     static void Main()
     {
         string filePath = "C:/Documenti/Conversioni_BD_ARGB_Mem.xlsx";
+
         using (var workbook = new XLWorkbook())
-        {
+        {   //dichiarazione conversione binario-esadecimale  e viceversa
+            var ws = workbook.Worksheets.Add("Conversioni_DB_ARGB_Mem");
+            //dichiarazione convesione ARGB
+            var ws2 = workbook.Worksheets.Add("Conversione_ARGB");
+            //dichiarazione conversione memoria
+            var ws3 = workbook.Worksheets.Add("Conversione Memoria");
             int scelta = 0;
             while (scelta != 4)
             {
@@ -13,7 +19,7 @@ class Program
                 scelta = Convert.ToInt32(Console.ReadLine());
                 if (scelta == 1)
                 {
-                    var ws = workbook.Worksheets.Add("Conversioni_DB_ARGB_Mem");
+                    
 
                     ws.Range("A1:H1").Merge().Value = "Inserire in Binario";
                     ws.Range("A1:H1").Style.Font.Bold = true;
@@ -92,7 +98,7 @@ class Program
                 }
                 else if (scelta == 2)
                 {
-                    var ws2 = workbook.Worksheets.Add("Conversione_ARGB");
+                    
                     ws2.Cell("A1").Value = "A";
                     ws2.Cell("B1").Value = "R";
                     ws2.Cell("C1").Value = "G";
@@ -269,7 +275,7 @@ class Program
                         ? unitaMisura[idx - 1]
                         : unitaMisura[0];
 
-                    var ws3 = workbook.Worksheets.Add("Conversione Memoria");
+                    
 
                     var grandezzaHeader = ws3.Range("A1:C1");
                     grandezzaHeader.Merge();
@@ -324,6 +330,7 @@ class Program
                     ws3.Cell("V4").FormulaA1 = "=LOG(V3, 2)";
 
                     ws3.Cell("F2").FormulaA1 = "=REPT(\"0\", V4/4) & \"...\" & REPT(\"F\", V4/4)";
+                    ws3.Range("V2:V4").Style.Font.FontColor = XLColor.White;
                 }
                 else if (scelta == 4)
                 {
